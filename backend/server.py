@@ -127,6 +127,27 @@ class WeeklyInsight(BaseModel):
     insights: str
     generated_at: datetime = Field(default_factory=datetime.utcnow)
 
+class PushToken(BaseModel):
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    push_token: str
+    device_type: str = "mobile"
+    is_active: bool = True
+    created_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=datetime.utcnow)
+
+class PushTokenCreate(BaseModel):
+    user_id: str
+    push_token: str
+    device_type: str = "mobile"
+
+class NotificationCreate(BaseModel):
+    user_id: str
+    title: str
+    body: str
+    data: Optional[Dict[str, Any]] = None
+    badge: Optional[int] = None
+
 # Helper functions
 def serialize_doc(doc):
     """Convert MongoDB document to JSON serializable format"""
