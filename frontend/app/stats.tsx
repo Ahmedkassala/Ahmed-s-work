@@ -286,6 +286,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
   },
+  chartPlaceholder: {
+    fontSize: 16,
+    textAlign: 'center',
+    padding: 40,
+  },
   pieChartContainer: {
     marginBottom: 20,
   },
