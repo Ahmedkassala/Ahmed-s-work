@@ -162,74 +162,17 @@ const StatsScreen: React.FC = () => {
           </View>
         )}
 
-        {/* Weekly Progress Chart */}
-        {weeklyData.length > 0 && (
-          <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
-              Weekly Progress
+        {/* Weekly Overview */}
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
+            Weekly Overview
+          </Text>
+          <View style={[styles.chartContainer, { backgroundColor: theme.colors.surface }]}>
+            <Text style={[styles.chartPlaceholder, { color: theme.colors.textSecondary }]}>
+              Charts coming soon! For now, check your habit performance below.
             </Text>
-            <View style={[styles.chartContainer, { backgroundColor: theme.colors.surface }]}>
-              <BarChart
-                data={weeklyData}
-                width={chartWidth - 40}
-                height={200}
-                barWidth={32}
-                spacing={24}
-                roundedTop
-                roundedBottom
-                showGradient
-                yAxisThickness={0}
-                xAxisThickness={1}
-                xAxisColor={theme.colors.border}
-                showYAxisIndices={false}
-                showValuesAsDataPointsText
-                dataPointsColor={theme.colors.primary}
-                frontColor={theme.colors.primary}
-                gradientColor={theme.colors.primary}
-                maxValue={100}
-                noOfSections={4}
-                yAxisLabelTexts={['0%', '25%', '50%', '75%', '100%']}
-                labelTextStyle={{ color: theme.colors.textSecondary, fontSize: 12 }}
-                rulesColor={theme.colors.border}
-                rulesType="solid"
-              />
-            </View>
           </View>
-        )}
-
-        {/* Habits Breakdown */}
-        {habitsData.length > 0 && (
-          <View style={styles.section}>
-            <Text style={[styles.sectionTitle, { color: theme.colors.text }]}>
-              Habits Breakdown
-            </Text>
-            <View style={[styles.chartContainer, { backgroundColor: theme.colors.surface }]}>
-              <View style={styles.pieChartContainer}>
-                <PieChart
-                  data={habitsData}
-                  radius={80}
-                  showText
-                  textSize={12}
-                  textColor={theme.colors.text}
-                  showTextBackground
-                  textBackgroundColor={theme.colors.surface}
-                  strokeColor={theme.colors.surface}
-                  strokeWidth={2}
-                />
-              </View>
-              <View style={styles.legend}>
-                {habitsData.map((item, index) => (
-                  <View key={index} style={styles.legendItem}>
-                    <View style={[styles.legendColor, { backgroundColor: item.color }]} />
-                    <Text style={[styles.legendText, { color: theme.colors.text }]}>
-                      {item.text} ({item.value})
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            </View>
-          </View>
-        )}
+        </View>
 
         {/* Habit Performance */}
         <View style={styles.section}>
