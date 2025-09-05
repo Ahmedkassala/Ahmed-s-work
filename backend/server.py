@@ -526,6 +526,115 @@ async def send_motivational_notification(user_id: str):
         logging.error(f"Error sending motivational notification: {e}")
         raise HTTPException(status_code=500, detail=str(e))
 
+# Premium endpoints
+@api_router.get("/premium/{user_id}")
+async def get_premium_features(user_id: str):
+    try:
+        user = await db.users.find_one({"id": user_id})
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        is_premium = user.get("premium", False)
+        
+        features = {
+            "isPremium": is_premium,
+            "features": {
+                "removeAds": is_premium,
+                "advancedStatistics": is_premium,
+                "extendedHistory": is_premium,
+                "prioritySupport": is_premium,
+                "customThemes": is_premium,
+                "exportData": is_premium,
+                "cloudBackup": is_premium,
+            }
+        }
+        
+        return features
+        
+    except Exception as e:
+        logging.error(f"Error getting premium features: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/premium/upgrade")
+async def upgrade_user_to_premium(upgrade_data: dict):
+    try:
+        user_id = upgrade_data.get("user_id")
+        receipt_data = upgrade_data.get("receipt_data")
+        
+        if not user_id or not receipt_data:
+            raise HTTPException(status_code=422, detail="Missing user_id or receipt_data")
+        
+        # In a real app, you would verify the receipt with Apple/Google
+        # For now, we'll just mark the user as premium
+        result = await db.users.update_one(
+            {"id": user_id},
+            {
+                "$set": {
+                    "premium": True,
+                    "premium_activated_at": datetime.utcnow(),
+                    "receipt_data": receipt_data
+                }
+            }
+        )
+        
+        if result.matched_count == 0:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        return {"message": "User upgraded to premium successfully"}
+        
+    except Exception as e:
+        logging.error(f"Error upgrading user to premium: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/premium/templates")
+async def get_premium_habit_templates(user_id: str):
+    try:
+        user = await db.users.find_one({"id": user_id})
+        if not user or not user.get("premium", False):
+            raise HTTPException(status_code=403, detail="Premium subscription required")
+        
+        # Premium habit templates
+        templates = [
+            {
+                "id": "morning_routine",
+                "title": "Morning Routine",
+                "description": "Start your day with intention",
+                "habits": [
+                    {"title": "Drink Water", "icon": "water", "color": "#4FC3F7"},
+                    {"title": "Meditate", "icon": "leaf", "color": "#81C784"},
+                    {"title": "Exercise", "icon": "fitness", "color": "#FF8A65"},
+                    {"title": "Read", "icon": "book", "color": "#9575CD"},
+                ]
+            },
+            {
+                "id": "productivity",
+                "title": "Productivity Boost",
+                "description": "Maximize your daily output",
+                "habits": [
+                    {"title": "Deep Work", "icon": "laptop", "color": "#5C6BC0"},
+                    {"title": "No Social Media", "icon": "phone-portrait", "color": "#EF5350"},
+                    {"title": "Plan Tomorrow", "icon": "calendar", "color": "#42A5F5"},
+                ]
+            },
+            {
+                "id": "wellness",
+                "title": "Wellness Focus",
+                "description": "Take care of your mind and body",
+                "habits": [
+                    {"title": "Yoga", "icon": "body", "color": "#26A69A"},
+                    {"title": "Healthy Meal", "icon": "restaurant", "color": "#66BB6A"},
+                    {"title": "Sleep 8hrs", "icon": "bed", "color": "#7986CB"},
+                    {"title": "Journal", "icon": "create", "color": "#FFA726"},
+                ]
+            }
+        ]
+        
+        return {"templates": templates}
+        
+    except Exception as e:
+        logging.error(f"Error getting premium templates: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # Push notification client
 push_client = PushClient()
 
