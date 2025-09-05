@@ -75,9 +75,6 @@ const StatsScreen: React.FC = () => {
     );
   }
 
-  const weeklyData = getWeeklyProgressData();
-  const habitsData = getHabitsCompletionData();
-
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Header */}
