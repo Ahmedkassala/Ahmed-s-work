@@ -70,6 +70,19 @@ export const updateUser = async (deviceId: string, updates: Partial<User>): Prom
   }
 };
 
+// Push token management
+export const updatePushToken = async (userId: string, pushToken: string): Promise<void> => {
+  try {
+    await api.post('/notifications/register-token', {
+      user_id: userId,
+      push_token: pushToken,
+    });
+  } catch (error) {
+    console.error('Error updating push token:', error);
+    throw error;
+  }
+};
+
 // Habit API calls
 export const createHabit = async (habitData: Partial<Habit>): Promise<Habit> => {
   try {
@@ -200,6 +213,29 @@ export const getMotivationalMessage = async (userId: string): Promise<Motivation
     return response.data;
   } catch (error) {
     console.error('Error fetching motivational message:', error);
+    throw error;
+  }
+};
+
+// Premium features
+export const getPremiumFeatures = async (userId: string): Promise<any> => {
+  try {
+    const response = await api.get(`/premium/${userId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching premium features:', error);
+    throw error;
+  }
+};
+
+export const upgradeUserToPremium = async (userId: string, receiptData: string): Promise<void> => {
+  try {
+    await api.post('/premium/upgrade', {
+      user_id: userId,
+      receipt_data: receiptData,
+    });
+  } catch (error) {
+    console.error('Error upgrading to premium:', error);
     throw error;
   }
 };
