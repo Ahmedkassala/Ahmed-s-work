@@ -50,40 +50,7 @@ const StatsScreen: React.FC = () => {
     setRefreshing(false);
   };
 
-  const getWeeklyProgressData = () => {
-    const weekData = [];
-    const today = new Date();
-    
-    for (let i = 6; i >= 0; i--) {
-      const date = subDays(today, i);
-      const dateStr = format(date, 'yyyy-MM-dd');
-      
-      const dayProgress = state.progress.filter(p => p.date === dateStr && p.completed);
-      const completionRate = state.habits.length > 0 ? (dayProgress.length / state.habits.length) * 100 : 0;
-      
-      weekData.push({
-        value: completionRate,
-        label: format(date, 'EEE'),
-        dataPointText: `${Math.round(completionRate)}%`,
-      });
-    }
-    
-    return weekData;
-  };
-
-  const getHabitsCompletionData = () => {
-    return state.habits.map(habit => {
-      const recentProgress = state.progress.filter(
-        p => p.habit_id === habit.id && p.completed
-      ).length;
-      
-      return {
-        value: recentProgress,
-        color: habit.color,
-        text: habit.title.substring(0, 10) + (habit.title.length > 10 ? '...' : ''),
-      };
-    });
-  };
+  // Removed chart data functions for now
 
   const renderStatCard = (title: string, value: string | number, subtitle: string, icon: string, color: string) => (
     <View style={[styles.statCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
