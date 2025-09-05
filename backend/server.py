@@ -443,6 +443,89 @@ async def get_motivational_message(user_id: str):
         import random
         return MotivationalMessage(message=random.choice(fallback_messages))
 
+# Push notification endpoints
+@api_router.post("/notifications/register-token")
+async def register_push_token(token_data: PushTokenCreate):
+    # Delete any existing tokens for this user
+    await db.push_tokens.delete_many({"user_id": token_data.user_id})
+    
+    # Create new token record
+    token_obj = PushToken(**token_data.dict())
+    await db.push_tokens.insert_one(token_obj.dict())
+    
+    return {"message": "Push token registered successfully"}
+
+@api_router.post("/notifications/send")
+async def send_notification(notification: NotificationCreate):
+    try:
+        # Get user's push tokens
+        tokens = await db.push_tokens.find({
+            "user_id": notification.user_id,
+            "is_active": True
+        }).to_list(100)
+        
+        if not tokens:
+            return {"success": False, "message": "No active push tokens found for user"}
+        
+        results = []
+        for token_doc in tokens:
+            result = send_push_notification(
+                push_token=token_doc["push_token"],
+                title=notification.title,
+                body=notification.body,
+                data=notification.data,
+                badge=notification.badge
+            )
+            results.append(result)
+        
+        return {"success": True, "results": results}
+        
+    except Exception as e:
+        logging.error(f"Error sending notification: {e}")
+        return {"success": False, "message": str(e)}
+
+@api_router.post("/notifications/send-habit-reminder")
+async def send_habit_reminder(user_id: str, habit_id: str):
+    try:
+        # Get habit details
+        habit = await db.habits.find_one({"id": habit_id})
+        if not habit:
+            raise HTTPException(status_code=404, detail="Habit not found")
+        
+        # Send notification
+        notification = NotificationCreate(
+            user_id=user_id,
+            title="Habit Reminder 📅",
+            body=f"Time for your habit: {habit['title']}",
+            data={"type": "habit_reminder", "habit_id": habit_id}
+        )
+        
+        return await send_notification(notification)
+        
+    except Exception as e:
+        logging.error(f"Error sending habit reminder: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/notifications/send-motivational")
+async def send_motivational_notification(user_id: str):
+    try:
+        # Generate motivational message
+        motivational_msg = await get_motivational_message(user_id)
+        
+        # Send notification
+        notification = NotificationCreate(
+            user_id=user_id,
+            title="Daily Motivation 🌟",
+            body=motivational_msg.message,
+            data={"type": "motivational"}
+        )
+        
+        return await send_notification(notification)
+        
+    except Exception as e:
+        logging.error(f"Error sending motivational notification: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # Push notification client
 push_client = PushClient()
 
