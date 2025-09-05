@@ -443,6 +443,34 @@ async def get_motivational_message(user_id: str):
         import random
         return MotivationalMessage(message=random.choice(fallback_messages))
 
+# Push notification client
+push_client = PushClient()
+
+def send_push_notification(push_token: str, title: str, body: str, data: Dict[str, Any] = None, badge: int = None):
+    """Send a push notification to a specific device"""
+    try:
+        message = PushMessage(
+            to=push_token,
+            title=title,
+            body=body,
+            data=data or {},
+            badge=badge,
+            sound='default',
+            channel_id='default'
+        )
+        
+        ticket = push_client.publish(message)
+        return {"success": True, "ticket": ticket}
+    except PushServerError as exc:
+        logging.error(f"Push server error: {exc.push_response._asdict()}")
+        return {"success": False, "error": str(exc)}
+    except (DeviceNotRegisteredError, PushTicketError) as exc:
+        logging.error(f"Push notification error: {exc}")
+        return {"success": False, "error": str(exc)}
+    except Exception as exc:
+        logging.error(f"Unexpected push notification error: {exc}")
+        return {"success": False, "error": str(exc)}
+
 # Add your routes to the router instead of directly to app
 @api_router.get("/")
 async def root():
